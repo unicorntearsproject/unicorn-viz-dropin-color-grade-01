@@ -2,14 +2,14 @@
 
 Owner: Drop-in Maintainers
 Status: active
-Last updated: 2026-06-21
+Last updated: 2026-12-06
 
 ## No visible grade
 
-- Confirm `[color_grade] start_enabled = true` — the default is off (or toggle on with
-  `Ctrl+Shift+Alt+L`) and `intensity > 0`.
+- Confirm `[color_grade] start_enabled = true` — the default is off (or toggle it on;
+  hotkey in the `H` help overlay) and `intensity > 0`.
 - The active look may be `Neutral` (the pass is intentionally skipped). Cycle
-  with `Ctrl+Shift+Alt+.`.
+  to another look (hotkey in the `H` help overlay).
 
 ## Frame goes black when grading
 

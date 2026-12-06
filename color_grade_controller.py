@@ -15,7 +15,7 @@ a GL context.
 """
 from __future__ import annotations
 
-__version__ = '0.10.0'
+__version__ = '0.10.1'
 
 import importlib.util
 import logging
@@ -185,15 +185,17 @@ class ColorGradeController:
             try:
                 lut = parse_cube_lut(path.read_text(encoding='utf-8', errors='ignore'))
                 lut.name = path.stem
-                idx = len(self._grades)
-                self._grades.append(lut)
                 tex = self._ctx.texture3d(
                     (lut.size, lut.size, lut.size), 3,
                     lut.data.tobytes(), dtype='f4',
                 )
                 tex.filter = (moderngl.LINEAR, moderngl.LINEAR)
                 tex.repeat_x = tex.repeat_y = tex.repeat_z = False
-                self._lut_textures[idx] = tex
+                # Join the look list only once the texture exists: a look
+                # without one clears the output when selected (audit
+                # 2026-11-27 P3-13).
+                self._lut_textures[len(self._grades)] = tex
+                self._grades.append(lut)
             except Exception as exc:
                 log.warning('color-grade: failed to load LUT %s: %s', path.name, exc)
 
@@ -204,6 +206,10 @@ class ColorGradeController:
             for i, grade in enumerate(self._grades):
                 if grade.name.lower() == want.lower():
                     return i
+            log.warning(
+                'color-grade: default_grade %r matches no look or LUT; '
+                'starting on a random look', want,
+            )
         # Random non-neutral look so two runs look distinct from frame 0.
         candidates = [i for i, g in enumerate(self._grades) if g.name != 'Neutral']
         return int(self._rng.choice(candidates)) if candidates else 0
@@ -414,13 +420,13 @@ class ColorGradeController:
                 unregister('color_grade')
             except Exception:
                 pass
-        try:
-            self._vao.release()
-            self._vbo.release()
-            self._prog.release()
-            self._dummy_lut.release()
-            for tex in self._lut_textures.values():
-                tex.release()
-            self._lut_textures.clear()
-        except Exception as exc:
-            log.warning('color-grade: destroy error: %s', exc)
+        # One guard per object: a failed release must not leave the rest
+        # allocated (audit 2026-11-27 P3-15).
+        objs = [self._vao, self._vbo, self._prog, self._dummy_lut]
+        objs.extend(self._lut_textures.values())
+        for obj in objs:
+            try:
+                obj.release()
+            except Exception as exc:
+                log.warning('color-grade: destroy error: %s', exc)
+        self._lut_textures.clear()

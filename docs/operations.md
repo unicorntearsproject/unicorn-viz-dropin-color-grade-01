@@ -2,7 +2,7 @@
 
 Owner: Drop-in Maintainers
 Status: active
-Last updated: 2026-06-21
+Last updated: 2026-12-06
 
 ## Purpose
 
@@ -18,9 +18,10 @@ persistent pass in the global post-FX chain.
 
 ## Live operation
 
-- `Ctrl+Shift+Alt+L` — toggle the grade on/off.
-- `Ctrl+Shift+Alt+.` / `Ctrl+Shift+Alt+,` — cycle looks/LUTs forward/back.
-- `Ctrl+Shift+Alt+;` / `Ctrl+Shift+Alt+'` — intensity up/down.
+Toggle the grade, cycle looks/LUTs forward/back and nudge the intensity from
+the hotkeys listed in the in-app help overlay (`H`; the drop-in's
+`HELP_ENTRIES` is the only place they are documented) or from the Color Grade
+panel on the Control Room FX page.
 
 The pass is skipped (no GPU cost) when disabled, when intensity is 0, or when
 the active look is `Neutral`.

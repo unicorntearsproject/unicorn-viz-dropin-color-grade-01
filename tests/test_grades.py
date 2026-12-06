@@ -16,7 +16,7 @@ _spec.loader.exec_module(grades)
 
 
 def _identity_cube(size: int = 2) -> str:
-    lines = [f'TITLE "ident"', f'LUT_3D_SIZE {size}']
+    lines = ['TITLE "ident"', f'LUT_3D_SIZE {size}']
     for b in range(size):
         for g in range(size):
             for r in range(size):

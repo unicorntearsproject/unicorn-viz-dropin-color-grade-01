@@ -1,6 +1,6 @@
 # color-grade-01 — Global Color Grade / LUT Post Pass
 
-**Version 0.10.0**
+**Version 0.10.1**
 
 
 A single persistent post-process pass that sits in the global post-FX chain
@@ -10,15 +10,9 @@ blended against the source by an `intensity` mix.
 
 ## Controls
 
-Hotkeys auto-register into the `H` help overlay via `HELP_ENTRIES`:
-
-| Key | Action |
-| --- | --- |
-| `Ctrl+Shift+Alt+L` | Toggle global color grade on/off |
-| `Ctrl+Shift+Alt+.` | Next look / LUT |
-| `Ctrl+Shift+Alt+,` | Previous look / LUT |
-| `Ctrl+Shift+Alt+;` | Intensity up |
-| `Ctrl+Shift+Alt+'` | Intensity down |
+Toggle, next/previous look and intensity up/down hotkeys are listed in the
+in-app help overlay (`H`); `HELP_ENTRIES` in `color_grade_controller.py` is
+their single source.  The same verbs are on the Control Room FX page.
 
 ## Configuration
 
@@ -55,16 +49,19 @@ Core only: `moderngl`, `numpy` (LUT parsing). No new dependencies.
 
 ## Troubleshooting
 
-- **No visible change:** confirm `start_enabled = true` (or toggle on with
-  `Ctrl+Shift+Alt+L`), `intensity > 0`, and the active look is not `Neutral`
+- **No visible change:** confirm `start_enabled = true` (or toggle it on;
+  hotkey in the `H` help overlay), `intensity > 0`, and the active look is not `Neutral`
   (the pass is skipped when neutral).
 - **LUT not appearing:** ensure files end in `.cube`, contain `LUT_3D_SIZE`,
   and live in `lut_dir`. 1D `.cube` LUTs are not supported.
+- **LUT looks wrong:** `DOMAIN_MIN` / `DOMAIN_MAX` are ignored; every LUT is
+  applied as if its domain were 0..1.
 
 See `docs/` for operations, configuration, integration, and troubleshooting.
 
 ## Changelog
 
+- **0.10.1** — A misspelled `default_grade` logs a warning before the random start; a LUT whose texture cannot be created is left out of the look cycle (it used to clear the frame when selected); `destroy()` releases each GL object under its own guard.
 - **0.10.0** — `start_enabled` now defaults to **false**: a fresh install
   shows effects ungraded; the grade is opt-in (config or Ctrl+Shift+Alt+L).
 - **0.9.0** — Control Room panel (P1 of `docs/planning/control-room-drop-in-integration-plan-2026-09-05.md`): registered on the shared **FX** page from `set_vj_api()` — active look, intensity meter, TOGGLE / PREV / NEXT / − / + buttons calling the same `toggle()` / `prev_grade()` / `next_grade()` / `set_intensity()` as the `Ctrl+Shift+Alt+L/,/./;/'` hotkeys and flashing the same text. Unregistered in `destroy()`.
